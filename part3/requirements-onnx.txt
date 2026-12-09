@@ -1,0 +1,5 @@
+numpy>=1.26.4,<2.0.0
+onnx>=1.16.0,<1.18.0
+onnxruntime-gpu>=1.19.2,<1.21.0
+yacs>=0.1.8
+openpyxl>=3.1.2

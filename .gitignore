@@ -1,0 +1,55 @@
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/
+
+# Compiled Cython artifacts
+*.so
+*.pyd
+
+# Model weights & checkpoints (hosted on Hugging Face in Option B — NEVER commit to git!)
+*.pt
+*.pth
+*.onnx
+*.onnx.data
+*.trt
+*.engine
+*.bin
+*.safetensors
+weights/part3/*
+!weights/part3/.gitkeep
+weights/tracker/*
+!weights/tracker/.gitkeep
+weights/detector/*
+!weights/detector/.gitkeep
+tracker_service/checkpoints/
+
+# Datasets, videos & runtime outputs (NEVER commit to git!)
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.jpg
+*.jpeg
+*.png
+data/*
+!data/.gitkeep
+io/*
+!io/.gitkeep
+outputs/
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key

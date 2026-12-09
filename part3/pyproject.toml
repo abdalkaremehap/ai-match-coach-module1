@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "ai-match-module1"
+version = "0.1.0"
+description = "AI Match Coach Assistant — Module 1 Part 3 (Team Clustering, Pitch Calibration, SL(3) Smoothing & 2D Tactical Mapping)"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+markers = [
+    "gpu: tests that require an NVIDIA CUDA GPU",
+    "data_mini: tests that read the downloaded SN-GSR mini clips in data_mini/",
+]
