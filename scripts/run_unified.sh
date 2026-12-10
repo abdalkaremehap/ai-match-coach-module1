@@ -25,6 +25,7 @@ mkdir -p "${OUT_HOST}"
 VOLS=(
   -v "${REPO_ROOT}/part3:/workspace"
   -v "${REPO_ROOT}/weights/part3:/workspace/weights:ro"
+  -v "${REPO_ROOT}/detector_service/src:/app/football_m1/src:ro"
   -v "${REPO_ROOT}/tracker_service:/app/tracker_service:ro"
   -v "${REPO_ROOT}/unified_engine:/app/unified_engine:ro"
   -v "${REPO_ROOT}/io:/io"

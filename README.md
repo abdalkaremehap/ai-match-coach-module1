@@ -1,71 +1,81 @@
 # AI Match Coach Assistant — Module 1 (Unified End-to-End Pipeline)
 
-Full 5-stage broadcast football analytics pipeline (YOLO26s + OSNet-x1.0 ORT-FP16 / Deep-EIoU / ORB-CMC / GTA + PRTReID FP16 + HRNetV2-W32/W48 + SL(3) + Dynamic 2D Tactical Mapper & Off-Screen Memory + PARSeq FP16 Jersey OCR).
+Full 5-stage broadcast football analytics pipeline (YOLO26s + OSNet-x1.0 ORT-FP16 / Deep-EIoU / ORB-CMC / GTA + PRTReID FP16 + HRNetV2-W32/W48 + LK-Guard + SL(3) + Dynamic 2D Tactical Mapper & Off-Screen Memory + PARSeq FP16 Jersey OCR).
 
 ---
 
-## Option B Team Architecture (Code vs Runtime vs Weights)
+## Team Setup Guide (4 Steps — Takes ~10 Minutes Once!)
 
-| Layer | Host | Purpose |
-| :--- | :--- | :--- |
-| **1. Editable Code & Docs** | **GitHub** (this repo, `< 1 MB`) | Edit `.py` files, branch, PR, run `pytest` — **0-second Docker rebuilds!** |
-| **2. Runtime Environment** | **Docker Hub / GHCR** (`1` unified image) | Pre-built CUDA + PyTorch + ORT-GPU + Ultralytics + Cython + `lap` + PARSeq hub cache |
-| **3. Heavy Weights & Sample Clips** | **Hugging Face Hub** (`~1.2 GB`) | Downloaded once into `weights/` and `data/` via `scripts/download_assets.py` (added in Step 2) |
+> **Prerequisites:** Git + Docker Desktop (with NVIDIA GPU support). Zero host Python / Conda / CUDA installs required!
 
----
-
-## Repository Structure
-
-```text
-ai_match_module1_repo/
-├── part3/                  # Stages 3, 4A, 4B, 5 (Teams, Calibration, SL(3), 2D Tactical Mapper & Visualizer)
-│   ├── src/ai_match_module1/
-│   ├── scripts/run_part3_on_tracks.py
-│   └── tests/test_stage3_pitch_mapping.py   # 39 unit & integration tests
-├── tracker_service/        # Stage 2 (OSNet-x1.0 ORT-FP16, Deep-EIoU, ORB-CMC, Chunked GTA, BallTracker)
-├── unified_engine/         # Single-Container Unified Engine (LIVE + PAUSED_REFINED + OFFLINE_BATCH)
-├── eval/                   # 5-clip SoccerNet-GSR & OOD evaluation harnesses
-├── scripts/                # Portable Windows (.ps1) & Linux/Cloud (.sh) launchers
-├── docs/                   # 4 super-detailed technical reference Markdown files
-├── weights/                # Populated from Hugging Face (gitignored)
-├── data/                   # Input videos / SoccerNet clips (gitignored)
-└── io/                     # Pipeline outputs (gitignored)
+### 1) Clone the Code Repo
+```powershell
+git clone https://github.com/abdalkaremehap/ai-match-coach-module1.git
+cd ai-match-coach-module1
 ```
 
----
+### 2) Build the Self-Contained Docker Image (Once)
+Pulls public PyTorch CUDA 12.1 + installs all dependencies & offline PARSeq cache automatically:
+```powershell
+docker build -t ai_match_module1_unified:latest -f unified_engine/Dockerfile .
+```
 
-## Quick Start (Teammate Workflow)
+### 3) Download All Model Weights & Sample Test Video from Hugging Face (Once, `532.5 MB`)
+Ask the repo owner for the **Read-only Hugging Face token**, then run:
 
-### 1) Edit Any Code Locally — Zero Docker Rebuilds!
-Both launchers **live-mount** `part3/`, `tracker_service/`, and `unified_engine/` into the container, so any edit you make in VS Code takes effect immediately on the next run.
-
-### 2) Run on Any `.mp4` Video
 **Windows (PowerShell):**
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\run_unified.ps1 `
-  -ClipName MyMatch `
-  -SourceFile "data/MyMatch.mp4" `
-  -Mode LIVE `
-  -RenderFrames 1500
+$env:HF_TOKEN = "<PASTE_READ_ONLY_HF_TOKEN>"
+powershell -ExecutionPolicy Bypass -File .\scripts\download_assets.ps1
 ```
 
 **Linux / macOS / RunPod / Vast.ai (Bash):**
 ```bash
-bash ./scripts/run_unified.sh MyMatch data/MyMatch.mp4 LIVE 1500
+export HF_TOKEN="<PASTE_READ_ONLY_HF_TOKEN>"
+bash ./scripts/download_assets.sh
 ```
+This downloads all 10 runtime weights into `weights/` (`part3/`, `tracker/`, `detector/`) and the 1-minute sample broadcast video into `data/OOD_02_LaLiga_RealMadrid_Malaga.mp4`.
 
-**Post-Match Full GTA (`OFFLINE_BATCH`, Lowest `1.45 GB` Peak VRAM):**
+### 4) Run & Test Immediately!
+
+**Run LIVE Mode + 1-Min Coach Dashboard on the Included Sample Video (Windows):**
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\run_unified.ps1 `
-  -ClipName MyMatch `
-  -SourceFile "data/MyMatch.mp4" `
+  -ClipName RealVsMalaga `
+  -SourceFile "data/OOD_02_LaLiga_RealMadrid_Malaga.mp4" `
+  -Mode LIVE `
+  -RenderFrames 1500
+```
+
+**Run Post-Match Full GTA (`OFFLINE_BATCH`, Lowest `1.45 GB` Peak VRAM):**
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run_unified.ps1 `
+  -ClipName RealVsMalaga `
+  -SourceFile "data/OOD_02_LaLiga_RealMadrid_Malaga.mp4" `
   -Mode OFFLINE_BATCH
 ```
 
-### 3) Run the 39-Test Verification Suite
+**Linux / RunPod / Vast.ai:**
+```bash
+bash ./scripts/run_unified.sh RealVsMalaga data/OOD_02_LaLiga_RealMadrid_Malaga.mp4 LIVE 1500
+```
+
+**Run All 39 Unit & Integration Tests:**
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\run_tests.ps1
 ```
+
+---
+
+## Daily Teammate Editing Workflow (Zero Docker Rebuilds!)
+
+Every launcher **live-mounts** all 4 code folders into the container:
+- `detector_service/src/` → Teammate A (Stage 1 YOLO26s & Stage 3.5 PARSeq)
+- `tracker_service/` → Teammate B (Stage 2 OSNet, Deep-EIoU, CMC, GTA, BallTracker)
+- `part3/` → Part 3 (Stage 3 Teams/Ref, Stage 4A/4B Pitch Calibration + SL(3), Stage 5 2D Tactical Mapper & Coach Dashboard)
+- `unified_engine/` → Unified single-container orchestrator
+
+Just edit any `.py` file in VS Code, re-run `scripts/run_unified.ps1` (changes take effect immediately with **0-second rebuilds**), run `scripts/run_tests.ps1`, and commit/push your branch to GitHub!
 
 ---
 

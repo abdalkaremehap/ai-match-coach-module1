@@ -11,12 +11,14 @@ import argparse
 import os
 from pathlib import Path
 
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+
 from huggingface_hub import snapshot_download
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Download Module 1 weights & sample clip from Hugging Face Hub.")
-    p.add_argument("--repo-id", required=True, help="HF repo id, e.g. username/ai-match-coach-module1-weights")
+    p.add_argument("--repo-id", default="kimoo933/ai-match-coach-module1-weights", help="HF repo id")
     p.add_argument("--repo-root", default="", help="Target repo root (defaults to parent of scripts/)")
     args = p.parse_args()
 

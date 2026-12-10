@@ -63,6 +63,7 @@ if ($RenderFrames -gt 0) {
 $vols = @(
     "-v", "$($RepoRoot)\part3:/workspace",
     "-v", "$($RepoRoot)\weights\part3:/workspace/weights:ro",
+    "-v", "$($RepoRoot)\detector_service\src:/app/football_m1/src:ro",
     "-v", "$($RepoRoot)\tracker_service:/app/tracker_service:ro",
     "-v", "$($RepoRoot)\unified_engine:/app/unified_engine:ro",
     "-v", "$($IoDir):/io",
