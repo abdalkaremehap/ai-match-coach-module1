@@ -1,5 +1,7 @@
 # AI Match Coach Assistant — Module 1 (Unified End-to-End Pipeline)
 
+> **New Teammate? Start Here:** Read the full step-by-step setup, verification tests, and collaboration workflow in **[TEAM_SETUP_GUIDE.md](TEAM_SETUP_GUIDE.md)**!
+
 Full 5-stage broadcast football analytics pipeline (YOLO26s + OSNet-x1.0 ORT-FP16 / Deep-EIoU / ORB-CMC / GTA + PRTReID FP16 + HRNetV2-W32/W48 + LK-Guard + SL(3) + Dynamic 2D Tactical Mapper & Off-Screen Memory + PARSeq FP16 Jersey OCR).
 
 ---
